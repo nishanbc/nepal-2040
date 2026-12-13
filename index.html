@@ -39,7 +39,29 @@ main{padding:24px 5%;max-width:1500px;margin:auto}
  padding:18px;
 }
 .panel h2{font-size:17px;margin-bottom:14px}
-#map{
+#map
+
+.map-controls{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-bottom:14px;
+}
+
+.map-controls select{
+ width:100%;
+ padding:12px;
+ border-radius:8px;
+ border:1px solid #34516d;
+ background:#142941;
+ color:white;
+ font-size:13px;
+}
+
+@media(max-width:500px){
+ .map-controls{grid-template-columns:1fr}
+}
+{
  height:520px;
  width:100%;
  border-radius:11px;
@@ -156,8 +178,21 @@ footer{
  <section class="dashboard">
 
   <div class="panel">
-   <h2>Interactive Nepal Map</h2>
-   <div id="map"></div>
+   
+<h2>Explore Nepal by Province & District</h2>
+
+<div class="map-controls">
+  <select id="provinceSelect">
+    <option value="">All Provinces</option>
+  </select>
+
+  <select id="districtSelect">
+    <option value="">Select District</option>
+  </select>
+</div>
+
+<div id="map"></div>
+
 
    <div class="timeline">
     <div class="yearline">

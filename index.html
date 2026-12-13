@@ -225,6 +225,78 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
  maxZoom:18
 }).addTo(map);
 
+
+// NEPAL DISTRICT BOUNDARIES
+fetch('./nepal-districts.geojson')
+.then(response => {
+  if (!response.ok) {
+    throw new Error('Could not load district data');
+  }
+  return response.json();
+})
+.then(data => {
+
+  const districtLayer = L.geoJSON(data, {
+
+    style: {
+      color: '#42a5ff',
+      weight: 1.5,
+      opacity: 0.9,
+      fillColor: '#2385c5',
+      fillOpacity: 0.12
+    },
+
+    onEachFeature: (feature, layer) => {
+
+      const props = feature.properties || {};
+
+      const name =
+        props.DISTRICT ||
+        props.DISTRICT_N ||
+        props.NAME_2 ||
+        props.name ||
+        props.district ||
+        'Nepal District';
+
+      const province =
+        props.PROVINCE ||
+        props.PROVINCE_N ||
+        props.NAME_1 ||
+        props.province ||
+        '';
+
+      layer.bindPopup(
+        `<strong>${name}</strong><br>
+         ${province ? 'Province: ' + province : 'Nepal'}`
+      );
+
+      layer.on({
+        mouseover: function() {
+          this.setStyle({
+            weight: 3,
+            color: '#ffffff',
+            fillOpacity: 0.35
+          });
+        },
+
+        mouseout: function() {
+          districtLayer.resetStyle(this);
+        }
+      });
+    }
+
+  }).addTo(map);
+
+  map.fitBounds(districtLayer.getBounds(), {
+    padding: [15, 15]
+  });
+
+})
+.catch(error => {
+  console.error('District map error:', error);
+});
+
+
 // DEMONSTRATION DATA ONLY.
 // Replace with researched, sourced Nepal project records.
 const projects = [

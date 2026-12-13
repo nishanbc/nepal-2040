@@ -159,6 +159,43 @@ footer{
  .dashboard{grid-template-columns:1fr}
  #map{height:420px}
 }
+
+.history-select{
+  width:100%;
+  padding:13px;
+  margin:14px 0;
+  border-radius:8px;
+  border:1px solid #34516d;
+  background:#142941;
+  color:white;
+  font-size:14px;
+}
+
+.chart-row{
+  margin:15px 0;
+}
+
+.chart-label{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  margin-bottom:7px;
+  color:#c5d5e5;
+}
+
+.chart-track{
+  height:13px;
+  background:#26394d;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.chart-fill{
+  height:100%;
+  background:#42a5ff;
+  border-radius:10px;
+}
+
 </style>
 </head>
 
@@ -244,6 +281,43 @@ footer{
   </div>
 
  </section>
+
+<section class="panel" style="margin-top:20px">
+  <h2>🇳🇵 Nepal Historical Records</h2>
+  <p class="notice">Explore recorded federal road-network statistics.</p>
+
+  <label for="historyYear">Select historical fiscal year</label>
+  <select id="historyYear" class="history-select">
+    <option value="">Loading records...</option>
+  </select>
+
+  <div class="stats" style="margin-top:18px">
+    <div class="stat">
+      <strong id="roadTotal">--</strong>
+      <span>Total road length (km)</span>
+    </div>
+    <div class="stat">
+      <strong id="blacktopped">--</strong>
+      <span>Blacktopped (km)</span>
+    </div>
+    <div class="stat">
+      <strong id="gravelled">--</strong>
+      <span>Gravelled (km)</span>
+    </div>
+    <div class="stat">
+      <strong id="earthen">--</strong>
+      <span>Earthen (km)</span>
+    </div>
+  </div>
+
+  <h2>Road Network Composition</h2>
+  <div id="roadChart"></div>
+
+  <div id="historySource" class="notice">
+    Historical source information will appear here.
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -657,6 +731,84 @@ function render(){
 
 document.getElementById('yearSlider').addEventListener('input',render);
 render();
+
+// HISTORICAL ROAD DATA DASHBOARD
+
+fetch('./data/history.json')
+.then(response => {
+  if (!response.ok) {
+    throw new Error('Historical data could not be loaded');
+  }
+  return response.json();
+})
+.then(history => {
+
+  const selector = document.getElementById('historyYear');
+  const records = history.records;
+
+  selector.innerHTML = '';
+
+  records.forEach((record, index) => {
+    const option = new Option(
+      record.fiscalYear,
+      index
+    );
+    selector.add(option);
+  });
+
+  function showHistory() {
+    const record = records[Number(selector.value)];
+
+    document.getElementById('roadTotal').textContent =
+      record.totalRoadLength.toLocaleString();
+
+    document.getElementById('blacktopped').textContent =
+      record.blacktopped.toLocaleString();
+
+    document.getElementById('gravelled').textContent =
+      record.gravelled.toLocaleString();
+
+    document.getElementById('earthen').textContent =
+      record.earthen.toLocaleString();
+
+    const categories = [
+      ['Blacktopped', record.blacktopped],
+      ['Gravelled', record.gravelled],
+      ['Earthen', record.earthen]
+    ];
+
+    document.getElementById('roadChart').innerHTML =
+      categories.map(([name, value]) => `
+        <div class="chart-row">
+          <div class="chart-label">
+            <span>${name}</span>
+            <strong>${value.toLocaleString()} km</strong>
+          </div>
+          <div class="chart-track">
+            <div class="chart-fill"
+              style="width:${value / record.totalRoadLength * 100}%">
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+    document.getElementById('historySource').innerHTML = `
+      <strong>Observation:</strong> ${record.observation}<br>
+      <strong>Source:</strong> ${record.source}<br>
+      <strong>Category:</strong> ${history.category}
+    `;
+  }
+
+  selector.addEventListener('change', showHistory);
+  showHistory();
+
+})
+.catch(error => {
+  console.error(error);
+  document.getElementById('historySource').textContent =
+    'Unable to load historical records. Check the JSON file path.';
+});
+
 </script>
 
 </body>

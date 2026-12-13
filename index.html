@@ -271,7 +271,7 @@ fetch('./nepal-districts.geojson')
 })
 .then(data => {
 
-  const districtLayer = L.geoJSON(data, {
+  let districtLayer = L.geoJSON(data, {
 
     style: {
       color: '#42a5ff',
@@ -346,6 +346,89 @@ layer.on('click', function() {
   map.fitBounds(districtLayer.getBounds(), {
     padding: [15, 15]
   });
+
+
+// PROVINCE AND DISTRICT SELECTORS
+const provinceSelect = document.getElementById('provinceSelect');
+const districtSelect = document.getElementById('districtSelect');
+
+const districtFeatures = [];
+
+districtLayer.eachLayer(layer => {
+  const props = layer.feature.properties || {};
+
+  const name = props.DISTRICT ||
+    props.DISTRICT_N ||
+    props.NAME_2 ||
+    props.name ||
+    props.district ||
+    'Nepal District';
+
+  const province = props.PROVINCE ||
+    props.PROVINCE_N ||
+    props.NAME_1 ||
+    props.province ||
+    '';
+
+  districtFeatures.push({name, province, layer});
+});
+
+const provinces = [...new Set(
+  districtFeatures.map(d => d.province).filter(Boolean)
+)].sort();
+
+provinces.forEach(province => {
+  provinceSelect.add(new Option(province, province));
+});
+
+function updateDistrictOptions() {
+  const province = provinceSelect.value;
+
+  districtSelect.innerHTML =
+    '<option value="">Select District</option>';
+
+  districtFeatures
+    .filter(d => !province || d.province === province)
+    .sort((a,b) => a.name.localeCompare(b.name))
+    .forEach(d => {
+      districtSelect.add(new Option(d.name, d.name));
+    });
+}
+
+provinceSelect.addEventListener('change', () => {
+  updateDistrictOptions();
+
+  const matching = districtFeatures
+    .filter(d => !provinceSelect.value ||
+      d.province === provinceSelect.value);
+
+  if (matching.length) {
+    const group = L.featureGroup(
+      matching.map(d => d.layer)
+    );
+
+    map.fitBounds(group.getBounds(), {
+      padding: [20,20]
+    });
+  }
+});
+
+districtSelect.addEventListener('change', () => {
+  const selected = districtFeatures.find(
+    d => d.name === districtSelect.value
+  );
+
+  if (selected) {
+    map.fitBounds(selected.layer.getBounds(), {
+      padding: [25,25]
+    });
+
+    selected.layer.fire('click');
+  }
+});
+
+updateDistrictOptions();
+
 
 })
 .catch(error => {

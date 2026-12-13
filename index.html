@@ -352,7 +352,94 @@ layer.on('click', function() {
 const provinceSelect = document.getElementById('provinceSelect');
 const districtSelect = document.getElementById('districtSelect');
 
+
+const districtProvince = {
+  "taplejung":"Koshi",
+  "panchthar":"Koshi",
+  "ilam":"Koshi",
+  "jhapa":"Koshi",
+  "morang":"Koshi",
+  "sunsari":"Koshi",
+  "dhankuta":"Koshi",
+  "terhathum":"Koshi",
+  "sankhuwasabha":"Koshi",
+  "bhojpur":"Koshi",
+  "solukhumbu":"Koshi",
+  "okhaldhunga":"Koshi",
+  "khotang":"Koshi",
+  "udayapur":"Koshi",
+
+  "saptari":"Madhesh",
+  "siraha":"Madhesh",
+  "dhanusha":"Madhesh",
+  "mahottari":"Madhesh",
+  "sarlahi":"Madhesh",
+  "rautahat":"Madhesh",
+  "bara":"Madhesh",
+  "parsa":"Madhesh",
+
+  "dolakha":"Bagmati",
+  "sindhupalchok":"Bagmati",
+  "rasuwa":"Bagmati",
+  "dhading":"Bagmati",
+  "nuwakot":"Bagmati",
+  "kathmandu":"Bagmati",
+  "bhaktapur":"Bagmati",
+  "lalitpur":"Bagmati",
+  "kavrepalanchok":"Bagmati",
+  "ramechhap":"Bagmati",
+  "sindhuli":"Bagmati",
+  "makwanpur":"Bagmati",
+  "chitwan":"Bagmati",
+
+  "gorkha":"Gandaki",
+  "manang":"Gandaki",
+  "mustang":"Gandaki",
+  "myagdi":"Gandaki",
+  "kaski":"Gandaki",
+  "lamjung":"Gandaki",
+  "tanahun":"Gandaki",
+  "nawalpur":"Gandaki",
+  "syangja":"Gandaki",
+  "parbat":"Gandaki",
+  "baglung":"Gandaki",
+
+  "rukum east":"Lumbini",
+  "rolpa":"Lumbini",
+  "pyuthan":"Lumbini",
+  "gulmi":"Lumbini",
+  "arghakhanchi":"Lumbini",
+  "palpa":"Lumbini",
+  "nawalparasi west":"Lumbini",
+  "rupandehi":"Lumbini",
+  "kapilvastu":"Lumbini",
+  "dang":"Lumbini",
+  "banke":"Lumbini",
+  "bardiya":"Lumbini",
+
+  "dolpa":"Karnali",
+  "mugu":"Karnali",
+  "humla":"Karnali",
+  "jumla":"Karnali",
+  "kalikot":"Karnali",
+  "dailekh":"Karnali",
+  "jajarkot":"Karnali",
+  "rukum west":"Karnali",
+  "salyan":"Karnali",
+  "surkhet":"Karnali",
+
+  "bajura":"Sudurpashchim",
+  "bajhang":"Sudurpashchim",
+  "doti":"Sudurpashchim",
+  "achham":"Sudurpashchim",
+  "kailali":"Sudurpashchim",
+  "kanchanpur":"Sudurpashchim",
+  "dadeldhura":"Sudurpashchim",
+  "baitadi":"Sudurpashchim",
+  "darchula":"Sudurpashchim"
+};
 const districtFeatures = [];
+
 
 districtLayer.eachLayer(layer => {
   const props = layer.feature.properties || {};
@@ -364,11 +451,13 @@ districtLayer.eachLayer(layer => {
     props.district ||
     'Nepal District';
 
-  const province = props.PROVINCE ||
-    props.PROVINCE_N ||
-    props.NAME_1 ||
-    props.province ||
-    '';
+  const province =
+  props.PROVINCE ||
+  props.PROVINCE_N ||
+  props.NAME_1 ||
+  props.province ||
+  districtProvince[name.trim().toLowerCase()] ||
+  '';
 
   districtFeatures.push({name, province, layer});
 });

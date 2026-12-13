@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nepal 2040 Explorer</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#07111f;
+  color:#eef5ff;
+}
+header{
+  padding:22px 6%;
+  background:#0b1b30;
+  border-bottom:1px solid #203750;
+}
+.brand{font-size:25px;font-weight:800;letter-spacing:1px}
+.brand span{color:#42a5ff}
+.subtitle{color:#94a9c0;margin-top:6px;font-size:13px}
+main{padding:24px 5%;max-width:1500px;margin:auto}
+.hero{margin-bottom:22px}
+.hero h1{font-size:clamp(25px,4vw,42px);margin-bottom:8px}
+.hero p{color:#a9bad0;line-height:1.6}
+.dashboard{
+ display:grid;
+ grid-template-columns:1.7fr 1fr;
+ gap:18px;
+}
+.panel{
+ background:#0d1c2e;
+ border:1px solid #203750;
+ border-radius:15px;
+ padding:18px;
+}
+.panel h2{font-size:17px;margin-bottom:14px}
+#map{
+ height:520px;
+ width:100%;
+ border-radius:11px;
+ background:#172b40;
+ z-index:1;
+}
+.timeline{margin-top:18px}
+.yearline{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:15px;
+}
+#yearDisplay{font-size:42px;font-weight:800;color:#48a9ff}
+.phase{font-size:12px;color:#a9bad0}
+input[type=range]{
+ width:100%;
+ accent-color:#35a2ff;
+ cursor:pointer;
+}
+.years{
+ display:flex;
+ justify-content:space-between;
+ color:#93a8bf;
+ font-size:11px;
+ margin-top:8px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+ margin-bottom:18px;
+}
+.stat{
+ background:#142941;
+ padding:14px;
+ border-radius:10px;
+}
+.stat strong{font-size:23px;display:block;color:#49aaff}
+.stat span{font-size:11px;color:#a9bad0}
+.project{
+ padding:14px;
+ border:1px solid #263f58;
+ border-radius:11px;
+ margin-bottom:10px;
+ cursor:pointer;
+ transition:.2s;
+}
+.project:hover,.project.active{border-color:#48a9ff;background:#142941}
+.project h3{font-size:14px;margin-bottom:7px}
+.project p{font-size:12px;color:#a9bad0;line-height:1.5}
+.tag{
+ display:inline-block;
+ padding:5px 8px;
+ margin-top:9px;
+ border-radius:5px;
+ background:#203c58;
+ color:#9ed1ff;
+ font-size:10px;
+}
+.progress-wrap{margin-top:12px}
+.progress-label{
+ display:flex;
+ justify-content:space-between;
+ font-size:12px;
+ color:#b4c5d8;
+ margin-bottom:7px;
+}
+.progress{
+ height:8px;
+ background:#26394d;
+ border-radius:10px;
+ overflow:hidden;
+}
+.progress div{
+ height:100%;
+ background:#38a6ff;
+ transition:width .3s;
+}
+.notice{
+ color:#91a7bf;
+ font-size:11px;
+ line-height:1.6;
+ margin-top:14px;
+}
+#detail{line-height:1.7;color:#bdcde0;font-size:13px}
+#detail h3{color:white;font-size:19px;margin:12px 0}
+footer{
+ text-align:center;
+ padding:30px 15px;
+ color:#7890aa;
+ font-size:12px;
+}
+@media(max-width:850px){
+ .dashboard{grid-template-columns:1fr}
+ #map{height:420px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">NEPAL <span>2040</span> EXPLORER</div>
+ <div class="subtitle">Explore. Understand. Imagine.</div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>Explore Nepal Through Time.</h1>
+  <p>Travel through Nepal's past, explore its present and examine possible futures through an interactive development timeline.</p>
+ </section>
+
+ <section class="dashboard">
+
+  <div class="panel">
+   <h2>Interactive Nepal Map</h2>
+   <div id="map"></div>
+
+   <div class="timeline">
+    <div class="yearline">
+     <div>
+      <div id="yearDisplay">2026</div>
+      <div class="phase" id="phase">Present-day view</div>
+     </div>
+     <div class="phase">NEPAL TIMELINE</div>
+    </div>
+
+    <input id="yearSlider" type="range" min="2020" max="2040" value="2026">
+
+    <div class="years">
+     <span>2020</span>
+     <span>2025</span>
+     <span>2030</span>
+     <span>2035</span>
+     <span>2040</span>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>Development Overview</h2>
+
+   <div class="stats">
+    <div class="stat">
+     <strong id="yearStat">2026</strong>
+     <span>Selected year</span>
+    </div>
+    <div class="stat">
+     <strong id="activeStat">1</strong>
+     <span>Demo projects started</span>
+    </div>
+   </div>
+
+   <h2>Development Projects</h2>
+   <div id="projectList"></div>
+
+   <div class="notice">
+    This first version uses fictional demonstration projects and schedules.
+    They are not claims about actual government projects or construction progress.
+   </div>
+
+   <hr style="border-color:#263f58;margin:18px 0">
+
+   <h2>Selected Location</h2>
+   <div id="detail">Select a marker or project to explore its timeline.</div>
+  </div>
+
+ </section>
+</main>
+
+<footer>
+ NEPAL 2040 EXPLORER · An interactive digital twin concept
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map = L.map('map').setView([28.35,84.1],7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ attribution:'&copy; OpenStreetMap contributors',
+ maxZoom:18
+}).addTo(map);
+
+// DEMONSTRATION DATA ONLY.
+// Replace with researched, sourced Nepal project records.
+const projects = [
+ {
+  id:1,
+  name:"Demonstration Hydropower Project",
+  type:"Energy",
+  location:"Illustrative location in central Nepal",
+  coords:[28.25,84.05],
+  start:2026,
+  end:2030,
+  description:"A fictional example showing how a multi-year infrastructure project can progress through a timeline."
+ },
+ {
+  id:2,
+  name:"Demonstration Highway Upgrade",
+  type:"Transport",
+  location:"Illustrative location in eastern Nepal",
+  coords:[27.45,85.8],
+  start:2027,
+  end:2031,
+  description:"A fictional road-upgrade example. Its progress changes as the selected year changes."
+ },
+ {
+  id:3,
+  name:"Demonstration Urban Development",
+  type:"Urban development",
+  location:"Illustrative location in western Nepal",
+  coords:[28.2,82.5],
+  start:2028,
+  end:2032,
+  description:"A fictional urban development example used to test the timeline system."
+ }
+];
+
+const markers={};
+let selectedProject=null;
+
+projects.forEach(project=>{
+ const marker=L.marker(project.coords).addTo(map);
+ marker.bindTooltip(project.name);
+ marker.on('click',()=>selectProject(project.id));
+ markers[project.id]=marker;
+});
+
+function getProgress(project,year){
+ if(year<project.start)return 0;
+ if(year>=project.end)return 100;
+ return Math.round(((year-project.start)/(project.end-project.start))*100);
+}
+
+function getStage(project,year){
+ if(year<project.start)return "Not started yet";
+ if(year===project.start)return "Project begins";
+ if(year>=project.end)return "Illustrative completion";
+ return "In development";
+}
+
+function getPhase(year){
+ if(year<2026)return "Historical exploration";
+ if(year===2026)return "Present-day baseline";
+ return "Future scenario";
+}
+
+function selectProject(id){
+ selectedProject=id;
+ const project=projects.find(p=>p.id===id);
+ document.getElementById('yearSlider').value=
+ document.getElementById('yearSlider').value;
+ render();
+ map.flyTo(project.coords,9,{duration:0.8});
+}
+
+function render(){
+ const year=Number(document.getElementById('yearSlider').value);
+
+ document.getElementById('yearDisplay').textContent=year;
+ document.getElementById('yearStat').textContent=year;
+ document.getElementById('phase').textContent=getPhase(year);
+
+ const started=projects.filter(p=>year>=p.start).length;
+ document.getElementById('activeStat').textContent=started;
+
+ document.getElementById('projectList').innerHTML=projects.map(p=>{
+  const progress=getProgress(p,year);
+  const stage=getStage(p,year);
+  return `
+   <div class="project ${selectedProject===p.id?'active':''}"
+    onclick="selectProject(${p.id})">
+    <h3>${p.name}</h3>
+    <p>${p.type} · ${p.location}</p>
+    <span class="tag">${stage}</span>
+    <div class="progress-wrap">
+     <div class="progress-label">
+      <span>Illustrative progress</span>
+      <strong>${progress}%</strong>
+     </div>
+     <div class="progress"><div style="width:${progress}%"></div></div>
+    </div>
+   </div>
+  `;
+ }).join('');
+
+ projects.forEach(p=>{
+  const marker=markers[p.id];
+  if(year>=p.start){
+   marker.setOpacity(1);
+   marker.setZIndexOffset(selectedProject===p.id?1000:0);
+  }else{
+   marker.setOpacity(0.35);
+  }
+ });
+
+ if(selectedProject!==null){
+  const p=projects.find(x=>x.id===selectedProject);
+  const progress=getProgress(p,year);
+  document.getElementById('detail').innerHTML=`
+   <h3>${p.name}</h3>
+   <p><strong>Category:</strong> ${p.type}</p>
+   <p><strong>Location:</strong> ${p.location}</p>
+   <p><strong>Start year:</strong> ${p.start}</p>
+   <p><strong>Illustrative finish:</strong> ${p.end}</p>
+   <p><strong>Selected year:</strong> ${year}</p>
+   <p><strong>Stage:</strong> ${getStage(p,year)}</p>
+   <p><strong>Progress:</strong> ${progress}%</p>
+   <p>${p.description}</p>
+  `;
+ }
+}
+
+document.getElementById('yearSlider').addEventListener('input',render);
+render();
+</script>
+
+</body>
+</html>

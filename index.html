@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEPAL 2040 Explorer</title>
 <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Widgets/widgets.css">
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Cesium.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#0d1c2e;--line:#203750;--blue:#42a5ff;--muted:#a9bad0}
 *{box-sizing:border-box}
@@ -103,7 +104,20 @@ footer{text-align:center;padding:17px;color:#7890aa;font-size:11px}
   Paste your restricted Cesium ion token between the quotes below.
   Never use a token with write/admin permissions in this public website.
 */
-Cesium.Ion.defaultAccessToken = 'PASTE_YOUR_CESIUM_ION_TOKEN_HERE';
+const TOKEN_STORAGE_KEY = 'nepal2040_cesium_ion_token';
+let ionToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+if (!ionToken) {
+  ionToken = window.prompt('Enter your NEW restricted Cesium ion token. It will be stored only in this browser, not in GitHub.');
+  if (ionToken && ionToken.trim()) {
+    ionToken = ionToken.trim();
+    localStorage.setItem(TOKEN_STORAGE_KEY, ionToken);
+  }
+}
+if (!ionToken || !ionToken.trim()) {
+  document.getElementById('status').textContent = 'Cesium token required. Reload after adding your token.';
+  throw new Error('Cesium ion token was not provided.');
+}
+Cesium.Ion.defaultAccessToken = ionToken.trim();
 
 const statusEl = document.getElementById('status');
 const nameEl = document.getElementById('selectedName');
@@ -233,9 +247,17 @@ function updateYear() {
 yearSlider.addEventListener('input', updateYear);
 updateYear();
 
-if (Cesium.Ion.defaultAccessToken === 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IktfLW5LU3hRQm1aQ1NZTUkiLCJqdGkiOiIwNTFjNjMwMC1mZDY1LTRhOGQtYjVlOC04MzNmOWFmZGQ0MmYiLCJpZCI6NTY3ODM3LCJzdWIiOiJOaXNoYW5iYyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJORVBBTCAyMDQwIFdlYnNpdGUiLCJpYXQiOjE3OTcxNzAwMDV9.IXguUYpfcm4k86sYJmRToYem27ddBvI-OJMrdEG8IRU') {
-  statusEl.textContent = 'Add your Cesium ion token in index.html';
-}
+document.getElementById('nepalView').insertAdjacentHTML(
+  'afterend',
+  ' <button id="changeToken" type="button">Change token</button>'
+);
+document.getElementById('changeToken').addEventListener('click', () => {
+  const nextToken = window.prompt('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Im14akoxVUhCc1djSWwtOVgiLCJqdGkiOiIwNTFjNjMwMC1mZDY1LTRhOGQtYjVlOC04MzNmOWFmZGQ0MmYiLCJpZCI6NTY3ODM3LCJzdWIiOiJOaXNoYW5iYyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJORVBBTCAyMDQwIFdlYnNpdGUiLCJpYXQiOjE3OTcxNzE2NzR9.BfKVly13ukRvw1M7Arvr_Qa4ZV5IJ4uagynwkpYQ8rg.');
+  if (nextToken && nextToken.trim()) {
+    localStorage.setItem(TOKEN_STORAGE_KEY, nextToken.trim());
+    window.location.reload();
+  }
+});
 </script>
 </body>
 </html>

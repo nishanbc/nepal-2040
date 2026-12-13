@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEPAL 2040 Explorer</title>
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Widgets/widgets.css">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1c2e;--line:#203750;--blue:#42a5ff;--muted:#a9bad0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#eef5ff}
+header{padding:16px 5%;background:#0b1b30;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:1px}.brand span{color:var(--blue)}
+.subtitle{color:#94a9c0;font-size:12px;margin-top:5px}
+.status{font-size:12px;color:#a9bad0}
+main{max-width:1600px;margin:auto;padding:16px 2.5%}
+.workspace{position:relative;height:min(76vh,780px);min-height:480px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#101f30}
+#cesiumContainer{position:absolute;inset:0}
+.overlay{position:absolute;z-index:5;background:rgba(7,17,31,.92);border:1px solid #29445f;border-radius:11px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}
+.top-left{top:14px;left:14px;padding:13px;width:min(270px,calc(100% - 28px))}
+.top-right{top:14px;right:14px;padding:14px;width:min(300px,calc(100% - 28px));max-height:calc(100% - 150px);overflow:auto}
+.bottom{left:14px;right:14px;bottom:14px;padding:13px 16px}
+h1{font-size:clamp(22px,3vw,32px);margin:0 0 6px}
+h2{font-size:14px;margin:0 0 10px}
+p{font-size:12px;color:var(--muted);line-height:1.55;margin:6px 0}
+select,button{background:#142941;color:#eef5ff;border:1px solid #35536f;border-radius:7px;padding:9px;font-size:12px}
+button{cursor:pointer}button:hover{border-color:var(--blue)}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+#yearSlider{width:100%;accent-color:var(--blue);margin:10px 0 4px}
+.yearrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#yearDisplay{font-size:30px;font-weight:800;color:var(--blue)}
+.phase{font-size:11px;color:var(--muted);text-align:right}
+.small{font-size:10px;color:#8fa6be}
+#selectedName{font-size:18px;font-weight:700;margin:5px 0 8px}
+.rule{border:0;border-top:1px solid #29445f;margin:10px 0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.legend span{font-size:10px;color:#a9bad0}
+footer{text-align:center;padding:17px;color:#7890aa;font-size:11px}
+@media(max-width:700px){
+ header{padding:13px 4%}.brand{font-size:19px}
+ main{padding:10px 2%}
+ .workspace{height:78vh;min-height:560px}
+ .top-right{top:auto;bottom:112px;right:10px;width: min(235px,calc(100% - 20px));max-height:34%}
+ .top-left{top:10px;left:10px;width:205px}
+ .bottom{left:10px;right:10px;bottom:10px;padding:10px}
+ #yearDisplay{font-size:25px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">NEPAL <span>2040</span> EXPLORER</div>
+    <div class="subtitle">Explore. Understand. Imagine.</div>
+  </div>
+  <div class="status" id="status">Preparing 3D map…</div>
+</header>
+<main>
+  <h1>Explore Nepal Through Time</h1>
+  <p>One map workspace for Nepal's geography, infrastructure and development history. Historical reconstructions and future scenarios will be added only when supported by reliable data.</p>
+  <section class="workspace">
+    <div id="cesiumContainer"></div>
+
+    <div class="overlay top-left">
+      <h2>MAP EXPLORER</h2>
+      <p>Navigate the globe, zoom into Nepal and select a district to inspect its available geographic data.</p>
+      <div class="controls">
+        <button id="nepalView">Return to Nepal</button>
+        <button id="terrainToggle">Terrain: ON</button>
+      </div>
+      <div class="legend">
+        <span>▰ District boundaries</span>
+        <span>▰ 3D buildings where available</span>
+      </div>
+    </div>
+
+    <div class="overlay top-right">
+      <h2>SELECTED LOCATION</h2>
+      <div id="selectedName">No location selected</div>
+      <p id="selectedDescription">Click a district boundary or a 3D building to inspect available information.</p>
+      <hr class="rule">
+      <div id="selectedProperties" class="small">Location properties will appear here.</div>
+    </div>
+
+    <div class="overlay bottom">
+      <div class="yearrow">
+        <div>
+          <div id="yearDisplay">2026</div>
+          <div class="small">SELECTED YEAR</div>
+        </div>
+        <div class="phase" id="phase">Present-day baseline<br><span class="small">Map layers are current, not historical</span></div>
+      </div>
+      <input id="yearSlider" type="range" min="2020" max="2040" value="2026" step="1" aria-label="Select year">
+      <div class="yearrow small"><span>2020</span><span>2025</span><span>2030</span><span>2035</span><span>2040</span></div>
+    </div>
+  </section>
+</main>
+<footer>NEPAL 2040 EXPLORER · Interactive digital twin concept</footer>
+
+<script>
+/*
+  SECURITY:
+  Paste your restricted Cesium ion token between the quotes below.
+  Never use a token with write/admin permissions in this public website.
+*/
+Cesium.Ion.defaultAccessToken = 'PASTE_YOUR_CESIUM_ION_TOKEN_HERE';
+
+const statusEl = document.getElementById('status');
+const nameEl = document.getElementById('selectedName');
+const descriptionEl = document.getElementById('selectedDescription');
+const propertiesEl = document.getElementById('selectedProperties');
+const yearSlider = document.getElementById('yearSlider');
+
+const viewer = new Cesium.Viewer('cesiumContainer', {
+  animation: false,
+  timeline: false,
+  geocoder: false,
+  homeButton: false,
+  sceneModePicker: true,
+  navigationHelpButton: false,
+  baseLayerPicker: true,
+  fullscreenButton: true,
+  infoBox: false,
+  selectionIndicator: false,
+  terrain: Cesium.Terrain.fromWorldTerrain()
+});
+
+viewer.scene.globe.enableLighting = true;
+viewer.scene.screenSpaceCameraController.minimumZoomDistance = 150;
+viewer.camera.flyTo({
+  destination: Cesium.Cartesian3.fromDegrees(84.1, 28.35, 1750000),
+  duration: 2
+});
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[char]));
+}
+
+function showProperties(title, description, props) {
+  nameEl.textContent = title;
+  descriptionEl.textContent = description;
+  if (!props || Object.keys(props).length === 0) {
+    propertiesEl.textContent = 'No additional properties are available in this dataset.';
+    return;
+  }
+  propertiesEl.innerHTML = Object.entries(props)
+    .filter(([key, value]) => value !== null && value !== undefined && value !== '')
+    .map(([key, value]) => `<p><strong>${escapeHTML(key.replaceAll('_',' '))}:</strong> ${escapeHTML(value)}</p>`)
+    .join('') || 'No additional properties are available.';
+}
+
+// Load Nepal district boundaries from the GeoJSON file in the repository root.
+Cesium.GeoJsonDataSource.load('./nepal-districts.geojson', {
+  stroke: Cesium.Color.fromCssColorString('#42a5ff'),
+  strokeWidth: 2,
+  fill: Cesium.Color.fromCssColorString('#2385c5').withAlpha(0.10),
+  clampToGround: true
+}).then(dataSource => {
+  viewer.dataSources.add(dataSource);
+  dataSource.entities.values.forEach(entity => {
+    if (entity.polygon) {
+      entity.polygon.outline = true;
+      entity.polygon.outlineColor = Cesium.Color.fromCssColorString('#42a5ff');
+      entity.polygon.material = Cesium.Color.fromCssColorString('#2385c5').withAlpha(0.08);
+    }
+  });
+  statusEl.textContent = 'District boundaries loaded';
+}).catch(error => {
+  console.error('District GeoJSON error:', error);
+  statusEl.textContent = '3D map loaded · district data unavailable';
+});
+
+// Add global OpenStreetMap-derived 3D buildings. Coverage and detail vary by place.
+Cesium.createOsmBuildingsAsync().then(buildings => {
+  viewer.scene.primitives.add(buildings);
+  statusEl.textContent = '3D terrain and building layer loaded';
+}).catch(error => {
+  console.error('3D buildings error:', error);
+  statusEl.textContent = '3D map loaded · building layer unavailable';
+});
+
+const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+handler.setInputAction(event => {
+  const picked = viewer.scene.pick(event.position);
+  if (!Cesium.defined(picked)) return;
+
+  const entity = picked.id;
+  if (entity && entity.properties) {
+    const props = entity.properties.getValue(Cesium.JulianDate.now());
+    const title = entity.name || props.DISTRICT || props.DISTRICT_N || props.NAME_2 || props.name || 'Selected district';
+    showProperties(title, 'District information from the Nepal district GeoJSON dataset.', props);
+    return;
+  }
+
+  if (picked.getProperty) {
+    const name = picked.getProperty('name') || picked.getProperty('Name') || '3D building';
+    const height = picked.getProperty('height');
+    const props = {};
+    if (height !== undefined && height !== null) props['Building height (source metadata)'] = height;
+    showProperties(name, 'A 3D building from the OpenStreetMap-derived buildings layer. Its metadata depends on local source coverage.', props);
+    return;
+  }
+}, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+document.getElementById('nepalView').addEventListener('click', () => {
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(84.1, 28.35, 1750000),
+    duration: 1.5
+  });
+});
+
+let terrainOn = true;
+document.getElementById('terrainToggle').addEventListener('click', async () => {
+  terrainOn = !terrainOn;
+  document.getElementById('terrainToggle').textContent = terrainOn ? 'Terrain: ON' : 'Terrain: OFF';
+  if (terrainOn) {
+    viewer.terrainProvider = await Cesium.createWorldTerrainAsync();
+  } else {
+    viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider();
+  }
+});
+
+function updateYear() {
+  const year = Number(yearSlider.value);
+  document.getElementById('yearDisplay').textContent = year;
+  const phase = year < 2026 ? 'Historical exploration' :
+                year === 2026 ? 'Present-day baseline' : 'Future scenario';
+  document.getElementById('phase').innerHTML =
+    `${phase}<br><span class="small">Current map layers do not change by year yet</span>`;
+}
+yearSlider.addEventListener('input', updateYear);
+updateYear();
+
+if (Cesium.Ion.defaultAccessToken === 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IktfLW5LU3hRQm1aQ1NZTUkiLCJqdGkiOiIwNTFjNjMwMC1mZDY1LTRhOGQtYjVlOC04MzNmOWFmZGQ0MmYiLCJpZCI6NTY3ODM3LCJzdWIiOiJOaXNoYW5iYyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJORVBBTCAyMDQwIFdlYnNpdGUiLCJpYXQiOjE3OTcxNzAwMDV9.IXguUYpfcm4k86sYJmRToYem27ddBvI-OJMrdEG8IRU') {
+  statusEl.textContent = 'Add your Cesium ion token in index.html';
+}
+</script>
+</body>
+</html>

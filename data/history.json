@@ -1,0 +1,35 @@
+
+{
+  "category": "Road Infrastructure",
+  "country": "Nepal",
+  "unit": "kilometres",
+  "records": [
+    {
+      "fiscalYear": "2020/21",
+      "observation": "Mid-July 2021",
+      "totalRoadLength": 33716,
+      "blacktopped": 16614,
+      "gravelled": 8171,
+      "earthen": 8931,
+      "source": "Nepal Economic Survey 2021/22"
+    },
+    {
+      "fiscalYear": "2021/22",
+      "observation": "Mid-July 2022",
+      "totalRoadLength": 33996,
+      "blacktopped": 17232,
+      "gravelled": 7888,
+      "earthen": 8876,
+      "source": "Nepal Economic Survey 2022/23"
+    },
+    {
+      "fiscalYear": "2022/23",
+      "observation": "Mid-March 2023",
+      "totalRoadLength": 34100,
+      "blacktopped": 17480,
+      "gravelled": 7956,
+      "earthen": 8664,
+      "source": "Nepal Economic Survey 2022/23"
+    }
+  ]
+}

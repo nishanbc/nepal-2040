@@ -252,7 +252,7 @@ document.getElementById('nepalView').insertAdjacentHTML(
   ' <button id="changeToken" type="button">Change token</button>'
 );
 document.getElementById('changeToken').addEventListener('click', () => {
-  const nextToken = window.prompt('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6Im14akoxVUhCc1djSWwtOVgiLCJqdGkiOiIwNTFjNjMwMC1mZDY1LTRhOGQtYjVlOC04MzNmOWFmZGQ0MmYiLCJpZCI6NTY3ODM3LCJzdWIiOiJOaXNoYW5iYyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJORVBBTCAyMDQwIFdlYnNpdGUiLCJpYXQiOjE3OTcxNzE2NzR9.BfKVly13ukRvw1M7Arvr_Qa4ZV5IJ4uagynwkpYQ8rg.');
+    const nextToken = window.prompt('Enter your new Cesium ion token:');
   if (nextToken && nextToken.trim()) {
     localStorage.setItem(TOKEN_STORAGE_KEY, nextToken.trim());
     window.location.reload();

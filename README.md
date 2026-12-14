@@ -1,1 +1,1 @@
-# nepal-2040.github.io
+# nepal-2040.com

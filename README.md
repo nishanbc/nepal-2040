@@ -1,1 +1,1 @@
-# nepal-2040.nishanbc.com
+# nepal-2040
